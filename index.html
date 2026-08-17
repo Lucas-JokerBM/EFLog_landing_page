@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EF LOG · Transporte Rodoviário de Cargas · Itapoá/SC</title>
+<meta name="description" content="EF LOG Transporte Rodoviário de Cargas LTDA — logística e transporte rodoviário municipal, intermunicipal, interestadual e internacional em Itapoá, Santa Catarina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt-900:#14171a;
+    --asphalt-800:#1d2226;
+    --asphalt-700:#2a3036;
+    --route-blue:#2e5266;
+    --route-blue-light:#3f7290;
+    --signal-yellow:#f5b400;
+    --signal-yellow-dim:#c99000;
+    --concrete-100:#eeeee7;
+    --white:#fafaf8;
+    --line:rgba(238,238,231,0.14);
+    --radius:2px;
+    --maxw:1180px;
+    --font-display:'Oswald', sans-serif;
+    --font-body:'Work Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--asphalt-900);
+    color:var(--concrete-100);
+    line-height:1.55;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{margin:0;padding:0;list-style:none;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+  h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;margin:0;letter-spacing:0.02em;text-transform:uppercase;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--font-display);
+    font-size:13px;letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--signal-yellow);margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--signal-yellow);display:inline-block;}
+  section{position:relative;}
+  :focus-visible{outline:3px solid var(--signal-yellow);outline-offset:3px;}
+
+  /* Road-line divider — signature motif */
+  .roadline{
+    position:relative;height:34px;overflow:hidden;
+    background:var(--asphalt-800);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .roadline::before{
+    content:"";position:absolute;top:50%;left:0;right:0;height:4px;transform:translateY(-50%);
+    background-image:repeating-linear-gradient(90deg,var(--signal-yellow) 0 34px, transparent 34px 64px);
+    animation:dash 5s linear infinite;
+    opacity:0.85;
+  }
+  @keyframes dash{ from{background-position:0 0;} to{background-position:-640px 0;} }
+  @media (prefers-reduced-motion: reduce){ .roadline::before{animation:none;} }
+
+  /* HEADER */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(20,23,26,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:24px;letter-spacing:0.04em;}
+  .brand .plate{
+    background:var(--signal-yellow);color:var(--asphalt-900);
+    padding:3px 8px;border-radius:2px;font-weight:700;font-size:20px;
+  }
+  .nav-links{display:flex;gap:2px;align-items:center;}
+  .nav-links a{
+    padding:10px 16px;font-family:var(--font-display);font-size:14px;
+    letter-spacing:0.08em;text-transform:uppercase;color:var(--concrete-100);
+    border-bottom:2px solid transparent;transition:border-color .2s, color .2s;
+  }
+  .nav-links a:hover, .nav-links a.active{color:var(--signal-yellow);border-color:var(--signal-yellow);}
+  .nav-cta{
+    font-family:var(--font-display);font-size:14px;letter-spacing:0.06em;text-transform:uppercase;
+    background:var(--signal-yellow);color:var(--asphalt-900);padding:10px 18px;border-radius:2px;font-weight:600;
+    transition:background .2s;
+  }
+  .nav-cta:hover{background:var(--white);}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px;}
+  .burger span{width:24px;height:2px;background:var(--concrete-100);display:block;}
+
+  @media(max-width:900px){
+    .nav-links{
+      position:fixed;inset:64px 0 0 0;background:var(--asphalt-900);
+      flex-direction:column;align-items:stretch;padding:12px;gap:0;
+      transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-links a{padding:16px 8px;border-bottom:1px solid var(--line);border-left:2px solid transparent;}
+    .nav-links a:hover,.nav-links a.active{border-left-color:var(--signal-yellow);border-bottom:1px solid var(--line);}
+    .nav-cta{margin:14px 8px;text-align:center;}
+    .burger{display:flex;}
+  }
+
+  /* HERO */
+  .hero{
+    padding:88px 0 64px;
+    background:
+      radial-gradient(ellipse at 80% -10%, rgba(46,82,102,0.55), transparent 55%),
+      linear-gradient(180deg, var(--asphalt-900) 0%, var(--asphalt-800) 100%);
+    overflow:hidden;position:relative;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;}
+  .hero h1{font-size:clamp(36px,5vw,58px);line-height:1.05;color:var(--white);}
+  .hero h1 em{font-style:normal;color:var(--signal-yellow);}
+  .hero p.lead{font-size:18px;color:#c9cdc9;max-width:46ch;margin:20px 0 30px;}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font-display);font-size:14px;letter-spacing:0.06em;text-transform:uppercase;
+    padding:14px 26px;border-radius:2px;font-weight:600;display:inline-flex;align-items:center;gap:10px;
+    transition:transform .18s ease, background .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--signal-yellow);color:var(--asphalt-900);}
+  .btn-primary:hover{background:var(--white);}
+  .btn-ghost{border:1px solid var(--line);color:var(--concrete-100);}
+  .btn-ghost:hover{border-color:var(--signal-yellow);color:var(--signal-yellow);}
+
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;border-top:1px solid var(--line);}
+  .hero-stats div{padding:18px 18px 0;border-right:1px solid var(--line);}
+  .hero-stats div:last-child{border-right:none;}
+  .hero-stats strong{display:block;font-family:var(--font-display);font-size:28px;color:var(--signal-yellow);}
+  .hero-stats span{font-size:12.5px;color:#9aa19c;text-transform:uppercase;letter-spacing:0.06em;}
+
+  .hero-art{position:relative;}
+  .hero-art svg{width:100%;height:auto;}
+
+  /* Preview cards row (produtos/serviços prévia) */
+  .previews{padding:64px 0;background:var(--asphalt-900);}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:34px;}
+  .section-head h2{font-size:clamp(26px,3.4vw,38px);color:var(--white);}
+  .section-head p{color:#9aa19c;max-width:52ch;margin-top:10px;}
+  .link-arrow{font-family:var(--font-display);font-size:14px;letter-spacing:0.06em;text-transform:uppercase;color:var(--signal-yellow);border-bottom:1px solid var(--signal-yellow-dim);padding-bottom:2px;}
+
+  .preview-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .preview-card{background:var(--asphalt-800);border:1px solid var(--line);border-radius:var(--radius);padding:26px;}
+  .preview-card h3{color:var(--white);font-size:19px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+  .preview-card h3 svg{width:26px;height:26px;flex:none;color:var(--signal-yellow);}
+  .mini-list{display:flex;flex-direction:column;gap:12px;}
+  .mini-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;color:#d3d6d0;}
+  .mini-list li:first-child{border-top:none;}
+  .mini-list svg{width:20px;height:20px;flex:none;color:var(--route-blue-light);}
+  .preview-card .more{margin-top:18px;display:inline-block;font-size:13px;color:var(--signal-yellow);}
+
+  /* location + weather */
+  .locale-weather{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;margin-top:28px;}
+  .info-card{background:var(--asphalt-800);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;gap:18px;}
+  .info-card svg{width:34px;height:34px;flex:none;color:var(--signal-yellow);}
+  .info-card h4{color:var(--white);font-size:16px;margin-bottom:8px;}
+  .info-card p{color:#c9cdc9;font-size:14.5px;margin:0 0 6px;}
+  .info-card a.map-link{font-size:13px;color:var(--route-blue-light);border-bottom:1px solid var(--route-blue-light);}
+
+  #weather-body{display:flex;align-items:center;gap:18px;}
+  #weather-body .temp{font-family:var(--font-display);font-size:44px;color:var(--white);line-height:1;}
+  #weather-body .desc{font-size:14px;color:#c9cdc9;}
+  #weather-body .wind{font-size:12.5px;color:#9aa19c;margin-top:4px;}
+  .weather-skel{color:#9aa19c;font-size:14px;}
+
+  /* EMPRESA */
+  .empresa{padding:72px 0;background:var(--asphalt-800);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .empresa-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:48px;align-items:start;}
+  .empresa-text p{color:#c9cdc9;font-size:16px;max-width:52ch;}
+  .dossie{
+    background:var(--asphalt-900);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  }
+  .dossie-head{background:var(--signal-yellow);color:var(--asphalt-900);padding:12px 20px;font-family:var(--font-display);letter-spacing:0.08em;text-transform:uppercase;font-size:13px;display:flex;justify-content:space-between;}
+  .dossie dl{display:grid;grid-template-columns:1fr 1.3fr;margin:0;}
+  .dossie dt{padding:14px 20px;font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#9aa19c;border-top:1px solid var(--line);}
+  .dossie dd{padding:14px 20px;margin:0;font-size:14.5px;color:var(--white);border-top:1px solid var(--line);border-left:1px solid var(--line);}
+  .cnae-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  .cnae-tags span{font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:2px;color:#c9cdc9;}
+
+  /* PRODUTOS / SERVICOS grids */
+  .grid-section{padding:76px 0;}
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .card{
+    background:var(--asphalt-800);border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px 24px;transition:border-color .2s, transform .2s;
+  }
+  .card:hover{border-color:var(--signal-yellow-dim);transform:translateY(-3px);}
+  .card .icon{width:52px;height:52px;color:var(--signal-yellow);margin-bottom:18px;}
+  .card h3{font-size:18px;color:var(--white);margin-bottom:10px;text-transform:none;}
+  .card p{font-size:14px;color:#b8bcb6;margin:0;}
+
+  .service-list{display:flex;flex-direction:column;border-top:1px solid var(--line);}
+  .service-row{
+    display:grid;grid-template-columns:70px 1fr 1.6fr;gap:24px;padding:26px 0;
+    border-bottom:1px solid var(--line);align-items:center;
+  }
+  .service-row .icon{width:44px;height:44px;color:var(--route-blue-light);}
+  .service-row h3{font-size:19px;color:var(--white);text-transform:none;margin-bottom:6px;}
+  .service-row p{font-size:14.5px;color:#b8bcb6;margin:0;}
+  .service-row .tag{font-family:var(--font-display);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--signal-yellow);}
+
+  /* CONTATO */
+  .contato{padding:76px 0;background:var(--asphalt-800);border-top:1px solid var(--line);}
+  .contato-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+  .map-frame{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:280px;background:#0d1012;}
+  .map-frame iframe{width:100%;height:100%;border:0;filter:grayscale(0.25) contrast(1.05);}
+  .contact-list{margin-top:20px;display:flex;flex-direction:column;gap:16px;}
+  .contact-list li{display:flex;gap:14px;align-items:flex-start;}
+  .contact-list svg{width:22px;height:22px;color:var(--signal-yellow);flex:none;margin-top:2px;}
+  .contact-list .label{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#9aa19c;}
+  .contact-list .val{font-size:15px;color:var(--white);}
+  .contact-list a.val:hover{color:var(--signal-yellow);}
+
+  form.contact-form{display:flex;flex-direction:column;gap:16px;background:var(--asphalt-900);border:1px solid var(--line);padding:28px;border-radius:var(--radius);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  label{font-size:12.5px;text-transform:uppercase;letter-spacing:0.06em;color:#9aa19c;display:block;margin-bottom:6px;}
+  input,textarea{
+    width:100%;background:var(--asphalt-800);border:1px solid var(--line);border-radius:2px;
+    padding:12px 14px;color:var(--white);font-family:var(--font-body);font-size:14.5px;
+  }
+  input:focus,textarea:focus{border-color:var(--signal-yellow);outline:none;}
+  textarea{resize:vertical;min-height:110px;}
+  .form-note{font-size:13px;color:#9aa19c;}
+  .form-status{font-size:14px;padding:10px 0;display:none;}
+  .form-status.ok{color:#8fd19e;display:block;}
+  .form-status.err{color:#e08b8b;display:block;}
+
+  /* FOOTER */
+  footer{background:var(--asphalt-900);border-top:1px solid var(--line);padding:56px 0 26px;}
+  .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:36px;}
+  .footer-brand .brand{margin-bottom:14px;}
+  .footer-brand p{color:#9aa19c;font-size:14px;max-width:34ch;}
+  .footer-col h5{font-family:var(--font-display);font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:var(--signal-yellow);margin-bottom:16px;}
+  .footer-col ul{display:flex;flex-direction:column;gap:12px;}
+  .footer-col a, .footer-col span{font-size:14px;color:#c9cdc9;display:flex;align-items:center;gap:8px;}
+  .footer-col a:hover{color:var(--signal-yellow);}
+  .footer-col svg{width:16px;height:16px;flex:none;color:var(--route-blue-light);}
+  .footer-bottom{
+    margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#767b76;font-size:12.5px;
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-art{order:-1;max-width:320px;margin:0 auto 20px;}
+    .preview-cols{grid-template-columns:1fr;}
+    .locale-weather{grid-template-columns:1fr;}
+    .empresa-grid{grid-template-columns:1fr;}
+    .dossie dl{grid-template-columns:1fr 1.4fr;}
+    .card-grid{grid-template-columns:1fr 1fr;}
+    .service-row{grid-template-columns:50px 1fr;}
+    .service-row p{grid-column:2/3;}
+    .contato-grid{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+    .hero-stats{grid-template-columns:1fr;}
+    .hero-stats div{border-right:none;border-top:1px solid var(--line);padding-top:14px;}
+  }
+  @media(max-width:560px){
+    .card-grid{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav wrap">
+    <!-- <a href="#inicio" class="brand"><span class="plate">EF</span> LOG</a> -->
+
+    <a href="#inicio" class="brand"> <img src="./assets/ef_log_-_logo.png" alt="ef_log_-_logo" width="150px" height="50px"></a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#inicio" class="active">Página Principal</a></li>
+      <li><a href="#empresa">Empresa</a></li>
+      <li><a href="#produtos">Produtos</a></li>
+      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#contato">Contato</a></li>
+      <li><a href="#contato" class="nav-cta" style="display:inline-block;margin-top:8px;">Solicitar Frete</a></li>
+    </ul>
+    <button class="burger" id="burgerBtn" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= PÁGINA PRINCIPAL ================= -->
+  <section class="hero" id="inicio">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Itapoá · Santa Catarina</div>
+        <h1>Sua carga chega <em>no prazo</em>, no lugar certo</h1>
+        <p class="lead">A EF LOG Transporte Rodoviário de Cargas move mercadorias entre Itapoá e todo o Brasil — do transporte municipal ao internacional, com frota própria e armazenagem sob medida.</p>
+        <div class="hero-actions">
+          <a href="#contato" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h16M13 6l6 6-6 6"/></svg>
+            Solicitar Cotação
+          </a>
+          <a href="#servicos" class="btn btn-ghost">Ver Serviços</a>
+        </div>
+
+        <!-- <div class="hero-stats">
+          <div><strong>2021</strong><span>Fundada em Itapoá/SC</span></div>
+          <div><strong>EPP</strong><span>Empresa de pequeno porte</span></div>
+          <div><strong>H-4930-2</strong><span>CNAE de transporte rodoviário</span></div>
+        </div> -->
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <!-- Truck on the road, custom illustration -->
+        <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="230" width="480" height="90" fill="#1d2226"/>
+          <rect x="0" y="248" width="480" height="6" fill="#2a3036"/>
+          <g stroke="#f5b400" stroke-width="6" stroke-dasharray="26 22">
+            <line x1="0" y1="270" x2="480" y2="270"/>
+          </g>
+          <!-- container box -->
+          <rect x="60" y="120" width="180" height="110" rx="4" fill="#2e5266"/>
+          <rect x="60" y="120" width="180" height="110" rx="4" fill="none" stroke="#3f7290" stroke-width="2"/>
+          <g stroke="#3f7290" stroke-width="2">
+            <line x1="90" y1="120" x2="90" y2="230"/>
+            <line x1="120" y1="120" x2="120" y2="230"/>
+            <line x1="150" y1="120" x2="150" y2="230"/>
+            <line x1="180" y1="120" x2="180" y2="230"/>
+            <line x1="210" y1="120" x2="210" y2="230"/>
+          </g>
+          <text x="150" y="105" text-anchor="middle" font-family="Oswald, sans-serif" font-size="16" fill="#f5b400" letter-spacing="2">EF LOG</text>
+          <!-- cab -->
+          <path d="M240 160 h55 l25 30 v40 h-80 z" fill="#f5b400"/>
+          <rect x="250" y="172" width="26" height="20" rx="2" fill="#14171a"/>
+          <rect x="240" y="230" width="240" height="10" fill="#14171a"/>
+          <!-- wheels -->
+          <circle cx="110" cy="240" r="20" fill="#14171a" stroke="#3f7290" stroke-width="3"/>
+          <circle cx="110" cy="240" r="7" fill="#3f7290"/>
+          <circle cx="190" cy="240" r="20" fill="#14171a" stroke="#3f7290" stroke-width="3"/>
+          <circle cx="190" cy="240" r="7" fill="#3f7290"/>
+          <circle cx="290" cy="240" r="20" fill="#14171a" stroke="#f5b400" stroke-width="3"/>
+          <circle cx="290" cy="240" r="7" fill="#f5b400"/>
+          <!-- port cranes background -->
+          <g opacity="0.35" stroke="#f5b400" stroke-width="3" fill="none">
+            <path d="M360 230 V90 M360 100 L440 60 M400 100 V70"/>
+            <path d="M410 230 V110 M410 118 L460 90"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="roadline" aria-hidden="true"></div>
+
+  <!-- ===== Prévias de Produtos / Serviços + Localização/Clima ===== -->
+  <section class="previews">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Visão Geral</div>
+          <h2>Frota, soluções e cobertura logística</h2>
+        </div>
+      </div>
+
+      <div class="preview-cols reveal">
+        <div class="preview-card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V6a1 1 0 011-1h9v11M13 16h8m-8 0l-3-5H4M17 16a2 2 0 104 0 2 2 0 00-4 0zM6 16a2 2 0 104 0 2 2 0 00-4 0z"/></svg> Prévia de Produtos</h3>
+          <ul class="mini-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Frota própria de caminhões e carretas</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Contêineres e paletização de carga</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Rastreamento GPS em tempo real</li>
+          </ul>
+          <a href="#produtos" class="more">Ver todos os produtos →</a>
+        </div>
+        <div class="preview-card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg> Prévia de Serviços</h3>
+          <ul class="mini-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Transporte rodoviário municipal</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Transporte interestadual e internacional</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 13l4 4L19 7"/></svg> Armazenagem, carga e descarga</li>
+          </ul>
+          <a href="#servicos" class="more">Ver todos os serviços →</a>
+        </div>
+      </div>
+
+      <div class="locale-weather reveal">
+        <div class="info-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <div>
+            <h4>Localização da Sede</h4>
+            <p>Estrada José Alves, S/nº — Itapoá, SC — CEP 89.249-970</p>
+            <a class="map-link" href="https://www.google.com/maps/place/EF+Log+transporte+rodoviário+de+cargas+ltda/@-26.1599574,-48.6230046,17z/data=!3m1!4b1!4m6!3m5!1s0x94d957499ce35d8b:0xfd745dc52ade1393!8m2!3d-26.1599574!4d-48.6230046!16s%2Fg%2F11z4s3zhbc?entry=ttu&g_ep=EgoyMDI2MDgxMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>
+          </div>
+        </div>
+        <div class="info-card" id="weatherCard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17.5 19a4.5 4.5 0 000-9 6 6 0 00-11.4 1.5A4 4 0 007 19h10.5z"/></svg>
+          <div style="width:100%">
+            <h4>Clima agora em Itapoá</h4>
+            <div id="weather-body"><span class="weather-skel">Carregando previsão…</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EMPRESA ================= -->
+  <section class="empresa" id="empresa">
+    <div class="wrap empresa-grid">
+      <div class="empresa-text reveal">
+        <div class="eyebrow">Quem Somos</div>
+        <h2 style="font-size:clamp(26px,3.4vw,36px);color:#fff;margin-bottom:18px;">Ef Log Transporte Rodoviário de Cargas LTDA</h2>
+        <p>Fundada em 05/08/2021 e sediada em Itapoá, Santa Catarina — cidade que abriga um dos principais portos de contêineres do sul do Brasil — a EF LOG atua no transporte rodoviário de cargas com atividade principal armazenagem e transporte de cargas.</p>
+
+        <div class="cnae-tags">
+          <span>Transporte Municipal</span>
+          <span>Transporte Interestadual</span>
+          <span>Transporte Internacional</span>
+          <span>Depósito de Mercadorias</span>
+          <span>Carga e Descarga</span>
+          <span>Locação de Veículos</span>
+        </div>
+      </div>
+
+      <!-- <div class="dossie reveal">
+        <div class="dossie-head"><span>Ficha Cadastral</span><span>CNPJ 43.013.112/0001-90</span></div>
+        <dl>
+          <dt>Razão Social</dt><dd>Ef Log Transporte Rodoviário de Cargas LTDA</dd>
+          <dt>Nome Fantasia</dt><dd>Ef Log</dd>
+          <dt>Data de Abertura</dt><dd>05/08/2021</dd>
+          <dt>Natureza Jurídica</dt><dd>Sociedade Empresária Limitada</dd>
+          <dt>Situação Cadastral</dt><dd>Ativa</dd>
+          <dt>Porte</dt><dd>Empresa de Pequeno Porte (EPP)</dd>
+          <dt>Capital Social</dt><dd>R$ 350.000,00</dd>
+          <dt>CNAE Principal</dt><dd>H-4930-2/01 — Transporte rodoviário de carga municipal</dd>
+          <dt>Endereço</dt><dd>Estrada José Alves, S/nº, Itapoá — SC, 89.249-000</dd>
+        </dl>
+      </div> -->
+    </div>
+  </section>
+
+  <!-- ================= PRODUTOS ================= -->
+  <section class="grid-section" id="produtos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Frota &amp; Soluções</div>
+          <h2>Produtos</h2>
+          <p>Equipamentos e soluções que sustentam cada operação de transporte da EF LOG, da coleta à entrega.</p>
+        </div>
+      </div>
+
+      <div class="card-grid reveal">
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16V6a1 1 0 011-1h9v11M13 16h8m-8 0l-3-5H4M17 16a2 2 0 104 0 2 2 0 00-4 0zM6 16a2 2 0 104 0 2 2 0 00-4 0z"/></svg>
+          <h3>Caminhões &amp; Carretas</h3>
+          <p>Frota própria de caminhões e carretas dimensionada para cargas fracionadas e lotação completa.</p>
+        </article>
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="1"/><line x1="9" y1="7" x2="9" y2="19"/><line x1="15" y1="7" x2="15" y2="19"/></svg>
+          <h3>Contêineres</h3>
+          <p>Movimentação de contêineres integrada às operações do Porto de Itapoá e terminais da região.</p>
+        </article>
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h16M6 20V10l6-4 6 4v10M10 20v-6h4v6"/></svg>
+          <h3>Paletização &amp; Embalagem</h3>
+          <p>Preparo de cargas em paletes, estabilizando e protegendo a mercadoria durante o transporte.</p>
+        </article>
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <h3>Rastreamento GPS</h3>
+          <p>Monitoramento em tempo real da frota, com visibilidade total sobre o trajeto da sua carga.</p>
+        </article>
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-4z"/></svg>
+          <h3>Seguro de Carga</h3>
+          <p>Cobertura para mercadorias em trânsito, com tranquilidade do embarque à entrega final.</p>
+        </article>
+        <article class="card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="10" width="18" height="8" rx="1"/><path d="M7 10V7a2 2 0 012-2h6a2 2 0 012 2v3"/><line x1="7" y1="18" x2="7" y2="21"/><line x1="17" y1="18" x2="17" y2="21"/></svg>
+          <h3>Veículos para Locação</h3>
+          <p>Locação de automóveis sem condutor para apoio operacional e logístico das empresas parceiras.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="roadline" aria-hidden="true"></div>
+
+  <!-- ================= SERVIÇOS ================= -->
+  <section class="grid-section" id="servicos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">O Que Fazemos</div>
+          <h2>Serviços</h2>
+          <p>Atividades registradas e prestadas pela EF LOG.</p>
+        </div>
+      </div>
+
+      <div class="service-list reveal">
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          <h3>Transporte Municipal</h3>
+          <p>Transporte rodoviário de carga dentro do município, exceto produtos perigosos e mudanças.</p>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M15 6l6 6-6 6"/></svg>
+          <h3>Transporte Interestadual e Internacional</h3>
+          <p>Rotas intermunicipais, interestaduais e internacionais para cargas em geral.</p>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-6 9 6M4 10v10h16V10"/></svg>
+          <h3>Armazenagem de Mercadorias</h3>
+          <p>Depósito de mercadorias para terceiros, exceto armazéns gerais e guarda-móveis.</p>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h16M6 20V9l6 -5 6 5v11M9 20v-5h6v5"/></svg>
+          <h3>Carga e Descarga</h3>
+          <p>Equipe e equipamentos dedicados às operações de carga e descarga de mercadorias.</p>
+        </div>
+        <div class="service-row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="10" width="18" height="8" rx="1"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>
+          <h3>Locação de Automóveis</h3>
+          <p>Locação de automóveis sem condutor como suporte às operações logísticas dos clientes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTATO ================= -->
+  <section class="contato" id="contato">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Fale Conosco</div>
+          <h2>Contato</h2>
+          <p>Solicite uma cotação, tire dúvidas sobre uma rota ou fale diretamente com nossa equipe.</p>
+        </div>
+      </div>
+
+      <div class="contato-grid reveal">
+        <div>
+          <div class="map-frame">
+            <iframe title="Mapa da localização da EF LOG em Itapoá, SC" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5064.492721764204!2d-48.62251797883056!3d-26.159662571218636!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94d957499ce35d8b%3A0xfd745dc52ade1393!2sEF%20Log%20transporte%20rodovi%C3%A1rio%20de%20cargas%20ltda!5e0!3m2!1spt-BR!2sbr!4v1786982045828!5m2!1spt-BR!2sbr"></iframe>
+          </div>
+          <ul class="contact-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <div><div class="label">Endereço</div><div class="val">Estrada José Alves, S/nº — Itapoá, SC, 89.249-970</div></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.2 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.4-1.3a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.1z"/></svg>
+              <div><div class="label">Telefone / WhatsApp</div>
+                <a class="val" href="https://wa.me/5547991143280" target="_blank" rel="noopener">+55 (47) 99114-3280 — WhatsApp</a><br>
+                <a class="val" href="tel:+5547991143280">+55 (47) 99114-3280 — Ligar</a>
+              </div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <div><div class="label">E-mail</div>
+                <a class="val" href="mailto:geral@eflogtransporte.com.br">geral@eflogtransporte.com.br</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div>
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" name="nome" required placeholder="Seu nome completo">
+            </div>
+            <div>
+              <label for="telefone">Telefone</label>
+              <input type="tel" id="telefone" name="telefone" required placeholder="(47) 90000-0000">
+            </div>
+          </div>
+          <div>
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required placeholder="voce@empresa.com.br">
+          </div>
+          <div>
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" required placeholder="Conte-nos sobre a carga, origem, destino e prazo desejado."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">Enviar Mensagem</button>
+          <p class="form-status" id="formStatus"></p>
+          <p class="form-note">Ao enviar, abriremos seu aplicativo de e-mail com a mensagem pronta para a EF LOG.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <!-- <img src="./assets/ef_log_-_logo.jpg.jpeg" alt="ef_log_-_logo"> -->
+
+      <a href="#inicio" class="brand"> <img src="./assets/ef_log_-_logo.png" alt="ef_log_-_logo"></a>
+
+      <!-- <a href="#inicio" class="brand"><span class="plate">EF</span> LOG</a> -->
+      <p>Transporte Rodoviário de Cargas LTDA. Logística e transporte em Itapoá, Santa Catarina, desde 2021.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navegação</h5>
+      <ul>
+        <li><a href="#inicio">Página Principal</a></li>
+        <li><a href="#empresa">Empresa</a></li>
+        <li><a href="#produtos">Produtos</a></li>
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Contatos</h5>
+      <ul>
+        <li>
+          <a href="https://wa.me/5547991143280" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.2 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.4-1.3a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.1z"/></svg>
+            WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href="tel:+5547991143280">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.2 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.4-1.3a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.1z"/></svg>
+            (47) 99114-3280
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>E-mail</h5>
+      <ul>
+        <li>
+          <a href="mailto:geral@eflogtransporte.com.br">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            geral@eflogtransporte.com.br
+          </a>
+        </li>
+        <li>
+          <a href="mailto:geral@eflogtransporte.com.br">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            geral@eflogtransporte.com.br
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Ef Log Transporte Rodoviário de Cargas LTDA · CNPJ 43.013.112/0001-90</span>
+    <!-- <span>Dados cadastrais públicos via Receita Federal / Econodata</span> -->
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Mobile menu toggle
+  var burger = document.getElementById('burgerBtn');
+  var links = document.getElementById('navLinks');
+  burger.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ links.classList.remove('open'); burger.setAttribute('aria-expanded','false'); });
+  });
+
+  // Active nav link on scroll
+  var sections = ['inicio','empresa','produtos','servicos','contato'].map(function(id){return document.getElementById(id);});
+  var navAnchors = links.querySelectorAll('a[href^="#"]');
+  function onScroll(){
+    var pos = window.scrollY + 120;
+    var current = sections[0];
+    sections.forEach(function(s){ if(s && s.offsetTop <= pos) current = s; });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // Reveal on scroll
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0.15});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Weather — Open-Meteo (sem necessidade de chave de API)
+  var LAT = -26.1249, LON = -48.6156;
+  var weatherCodes = {
+    0:'Céu limpo',1:'Poucas nuvens',2:'Parcialmente nublado',3:'Nublado',
+    45:'Neblina',48:'Neblina com geada',
+    51:'Garoa leve',53:'Garoa',55:'Garoa forte',
+    61:'Chuva leve',63:'Chuva',65:'Chuva forte',
+    80:'Pancadas de chuva',81:'Pancadas de chuva',82:'Pancadas fortes',
+    95:'Tempestade',96:'Tempestade com granizo'
+  };
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&current_weather=true&timezone=America%2FSao_Paulo')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var w = data.current_weather;
+      var body = document.getElementById('weather-body');
+      if(!w){ body.innerHTML = '<span class="weather-skel">Previsão indisponível no momento.</span>'; return; }
+      var desc = weatherCodes[w.weathercode] || 'Condição variável';
+      body.innerHTML =
+        '<span class="temp">' + Math.round(w.temperature) + '°C</span>' +
+        '<span><span class="desc">' + desc + '</span><br><span class="wind">Vento: ' + Math.round(w.windspeed) + ' km/h</span></span>';
+    })
+    .catch(function(){
+      document.getElementById('weather-body').innerHTML = '<span class="weather-skel">Não foi possível carregar a previsão do tempo.</span>';
+    });
+
+  // Contact form -> mailto
+  var form = document.getElementById('contactForm');
+  var status = document.getElementById('formStatus');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var nome = form.nome.value.trim();
+    var telefone = form.telefone.value.trim();
+    var email = form.email.value.trim();
+    var mensagem = form.mensagem.value.trim();
+    if(!nome || !telefone || !email || !mensagem){
+      status.textContent = 'Preencha todos os campos antes de enviar.';
+      status.className = 'form-status err';
+      return;
+    }
+    var subject = encodeURIComponent('Solicitação de contato — ' + nome);
+    var body = encodeURIComponent(
+      'Nome: ' + nome + '\n' +
+      'Telefone: ' + telefone + '\n' +
+      'E-mail: ' + email + '\n\n' +
+      'Mensagem:\n' + mensagem
+    );
+    window.location.href = 'mailto:contato@eflog.com.br?subject=' + subject + '&body=' + body;
+    status.textContent = 'Abrindo seu aplicativo de e-mail para concluir o envio…';
+    status.className = 'form-status ok';
+  });
+})();
+</script>
+
+</body>
+</html>
